@@ -14,3 +14,17 @@
   }
  },true);
 })();
+
+(function(){
+ function syncHeader(){
+  var bar=document.getElementById('veridrop-bar');
+  var header=document.querySelector('header');
+  if(!bar||!header)return;
+  var pos=window.getComputedStyle(header).position;
+  if(pos==='fixed'||pos==='sticky')header.style.setProperty('top',bar.getBoundingClientRect().height+'px','important');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(syncHeader,0);});
+ else setTimeout(syncHeader,0);
+ window.addEventListener('load',syncHeader);
+ window.addEventListener('resize',syncHeader);
+})();
