@@ -1,0 +1,12 @@
+{
+  "name": "CCTest",
+  "short_name": "CCTest",
+  "description": "Claude Code API Key 安全检测平台",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050218",
+  "theme_color": "#050218",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
