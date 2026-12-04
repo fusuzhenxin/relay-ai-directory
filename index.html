@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中转站导航网 - AI API 中转站收录与可用率排行</title>
+<meta name="description" content="收录 790 家 AI API 中转站，提供可用率、价格倍率、支持模型等信息，点击直达维渡 AI 实时检测报告。">
+<meta name="theme-color" content="#0f1512">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='#2ecc8f'/><text y='68' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>转</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1512;--card:#161e1a;--card2:#1c2621;--line:#26332c;
+  --text:#e8efeb;--text2:#94a69d;--green:#2ecc8f;--green-d:#0e7a53;
+  --amber:#f0b429;--red:#e5534b;
+}
+body{
+  background:var(--bg);color:var(--text);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* 顶部导航 */
+.nav{
+  position:sticky;top:0;z-index:50;background:rgba(15,21,18,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.nav-in{
+  max-width:1180px;margin:0 auto;padding:0 18px;height:60px;
+  display:flex;align-items:center;gap:22px;
+}
+.logo{font-size:17px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.logo em{color:var(--green);font-style:normal}
+.nav-links{display:flex;gap:18px;margin-left:auto;font-size:14px;color:var(--text2)}
+.nav-links a:hover{color:var(--green)}
+.nav-cta{
+  padding:7px 16px;border-radius:8px;background:var(--green-d);color:#fff;
+  font-size:13.5px;font-weight:700;white-space:nowrap;
+}
+.nav-cta:hover{background:#0b5c3f}
+
+/* 头图 */
+.hero{padding:46px 0 34px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:32px;line-height:1.3;font-weight:800;letter-spacing:-.5px}
+.hero h1 em{color:var(--green);font-style:normal}
+.hero p{color:var(--text2);margin-top:12px;font-size:15.5px;max-width:720px}
+.stats{display:flex;gap:36px;margin-top:26px;flex-wrap:wrap}
+.stat b{display:block;font-size:26px;font-weight:800;color:var(--green);line-height:1.2}
+.stat span{font-size:12.5px;color:var(--text2)}
+
+/* 卡片网格 */
+.section{padding:34px 0}
+.sec-title{
+  font-size:19px;font-weight:800;margin-bottom:6px;
+  display:flex;align-items:center;gap:9px;
+}
+.sec-title:before{
+  content:"";width:3px;height:17px;background:var(--green);border-radius:2px;
+}
+.sec-sub{color:var(--text2);font-size:13.5px;margin-bottom:20px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:14px}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 16px 14px;display:flex;flex-direction:column;gap:11px;
+  transition:border-color .16s,transform .16s;position:relative;
+}
+.card:hover{border-color:var(--green-d);transform:translateY(-2px)}
+.card-top{display:flex;align-items:flex-start;gap:10px}
+.avatar{
+  width:38px;height:38px;border-radius:9px;flex:none;
+  background:linear-gradient(135deg,#1e3329,#2a4a3b);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:800;color:var(--green);
+}
+.card-name{font-size:15px;font-weight:700;line-height:1.35;word-break:break-all}
+.card-dom{font-size:11.5px;color:var(--text2);margin-top:2px;word-break:break-all}
+
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{
+  font-size:11px;padding:2px 8px;border-radius:5px;
+  background:var(--card2);color:var(--text2);border:1px solid var(--line);
+}
+.tag.m{background:rgba(46,204,143,.1);color:var(--green);border-color:rgba(46,204,143,.25)}
+
+.metrics{display:flex;gap:14px;padding-top:10px;border-top:1px solid var(--line)}
+.metric{flex:1}
+.metric b{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.metric span{font-size:11px;color:var(--text2)}
+.metric.rate b{color:var(--amber)}
+.metric.up b{color:var(--green)}
+
+.go{
+  display:block;text-align:center;padding:9px;border-radius:8px;
+  background:var(--green-d);color:#fff;font-size:13.5px;font-weight:700;
+  margin-top:2px;
+}
+.go:hover{background:#0b5c3f}
+.go:after{content:" →";font-weight:400}
+
+/* 表格 */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{
+  text-align:left;padding:10px 12px;font-size:12px;font-weight:700;
+  color:var(--text2);border-bottom:1px solid var(--line);white-space:nowrap;
+  background:var(--card2);position:sticky;top:60px;
+}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line)}
+.tbl tr:hover td{background:var(--card)}
+.tbl .nm{font-weight:700}
+.tbl .dm{color:var(--text2);font-size:12px}
+
+/* 页脚 */
+.foot{
+  border-top:1px solid var(--line);padding:30px 0 44px;margin-top:20px;
+  color:var(--text2);font-size:13px;line-height:2;
+}
+.foot a{color:var(--green)}
+.foot-row{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:12px}
+
+@media(max-width:640px){
+  .hero h1{font-size:24px}
+  .hero{padding:30px 0 24px}
+  .stats{gap:22px}
+  .stat b{font-size:21px}
+  .nav-links{display:none}
+  .grid{grid-template-columns:1fr}
+  .tbl th{position:static}
+}
+</style>
+<link rel="canonical" href="https://fusuzhenxin.github.io/relay-ai-directory/">
+<meta property="og:url" content="https://fusuzhenxin.github.io/relay-ai-directory/">
+</head>
+<body><script src="/relay-ai-directory/pages-runtime.js"></script>
+<div class="nav"><div class="nav-in">
+<div class="logo">中转站<em>导航网</em></div>
+<div class="nav-links"><a href="index.html">首页</a><a href="all.html">全部站点</a><a href="guide.html">怎么选</a></div>
+<a class="nav-cta" href="https://www.veridrop.cn" target="_blank" rel="noopener">维渡 AI 总榜 →</a>
+</div></div>
+<div class="hero"><div class="wrap"><h1>AI API <em>中转站导航</em><br>收录 790 家，实测可用率与倍率</h1><p>整理国内可用的 AI API 中转站，每一条都给出可用率、价格倍率和支持的模型。点「查看详情」直达维渡 AI 的实时检测报告——包括在线率曲线、延迟、公开价格和真假检测结果。</p><div class="stats"><div class="stat"><b>790</b><span>收录中转站</span></div><div class="stat"><b>495</b><span>有可用率数据</span></div><div class="stat"><b>3,402</b><span>维渡全库站点</span></div><div class="stat"><b>每日</b><span>数据更新</span></div></div></div></div><div class="section"><div class="wrap"><div class="sec-title">可用率最高的中转站</div><div class="sec-sub">按维渡 AI 记录的在线率排序，数据每日刷新。点击卡片可查看该站完整检测报告。</div><div class="grid"><div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">api.ssycai.com</div><div class="card-dom">api.ssycai.com</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/2725-api-ssycai-com" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">倒</div><div><div class="card-name">倒霉鸭</div><div class="card-dom">dmduck.com</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/1691-dmduck-com" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">S</div><div><div class="card-name">sub.tehuio.com</div><div class="card-dom">sub.tehuio.com</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/4333-sub-tehuio-com" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">C</div><div><div class="card-name">catsapi.com</div><div class="card-dom">catsapi.com</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/1493-catsapi-com" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">aicode.pumpkinai.vip</div><div class="card-dom">aicode.pumpkinai.vip</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span><span class="tag">PayPal</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/3892-aicode-pumpkinai-vip" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">E</div><div><div class="card-name">e7y.com</div><div class="card-dom">e7y.com</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/3941-e7y-com" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">D</div><div><div class="card-name">dmc.cc</div><div class="card-dom">dmc.cc</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/1622-dmc-cc" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">C</div><div><div class="card-name">codesom</div><div class="card-dom">cc.codesome.ai</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">微信</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/1674-cc-codesome-ai" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">agent.tokensea.ai</div><div class="card-dom">agent.tokensea.ai</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/3800-agent-tokensea-ai" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">api.tyasai.com</div><div class="card-dom">api.tyasai.com</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/2462-api-tyasai-com" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">D</div><div><div class="card-name">didisubapi.com</div><div class="card-dom">didisubapi.com</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/2854-didisubapi-com" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">api.celestiai.dev</div><div class="card-dom">api.celestiai.dev</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/2294-api-celestiai-dev" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">AirEla</div><div class="card-dom">airelay.pro</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">微信</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/1474-airelay-pro" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">api.methink.cc</div><div class="card-dom">api.methink.cc</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/2871-api-methink-cc" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">O</div><div><div class="card-name">openkun.xyz</div><div class="card-dom">openkun.xyz</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">微信</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/1042-openkun-xyz" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">api.xkj666.top</div><div class="card-dom">api.xkj666.top</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/2318-api-xkj666-top" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">C</div><div><div class="card-name">codex.apinebula.com</div><div class="card-dom">codex.apinebula.com</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/4578-codex-apinebula-com" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">api.witflow.ai</div><div class="card-dom">api.witflow.ai</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">微信</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/4291-api-witflow-ai" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">L</div><div><div class="card-name">llm.onallways.top</div><div class="card-dom">llm.onallways.top</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">微信</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/1679-llm-onallways-top" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">anyfast.ai</div><div class="card-dom">anyfast.ai</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">PayPal</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/3304-anyfast-ai" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">aiapi.market</div><div class="card-dom">aiapi.market</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/2701-aiapi-market" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">S</div><div><div class="card-name">superapi.buzz</div><div class="card-dom">superapi.buzz</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/1648-superapi-buzz" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">N</div><div><div class="card-name">nbility.dev</div><div class="card-dom">nbility.dev</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/1545-nbility-dev" target="_blank" rel="noopener">查看详情</a></div>
+<div class="card"><div class="card-top"><div class="avatar">A</div><div><div class="card-name">api.googluck.xyz</div><div class="card-dom">api.googluck.xyz</div></div></div><div class="tags"><span class="tag m">Claude</span><span class="tag m">GPT</span><span class="tag m">Gemini</span><span class="tag m">Grok</span><span class="tag m">DeepSeek</span><span class="tag">支付宝</span><span class="tag">USDT</span></div><div class="metrics"><div class="metric up"><b>100.0%</b><span>可用率</span></div></div><a class="go" href="https://www.veridrop.cn/site/2476-api-googluck-xyz" target="_blank" rel="noopener">查看详情</a></div></div></div></div><div class="section"><div class="wrap"><div class="sec-title">怎么挑中转站</div><div class="sec-sub">三条最实用的判断标准</div><div class="grid"><div class="card"><div class="card-name">先看可用率，再看价格</div><div style="color:var(--text2);font-size:13.5px;line-height:1.8">标价再低，三天两头连不上也是白搭。优先选 30 天可用率稳定在 99% 以上的，再在剩下的里面比价格。</div></div><div class="card"><div class="card-name">用临时 key 先测一遍</div><div style="color:var(--text2);font-size:13.5px;line-height:1.8">充钱之前，先拿一个临时 key 跑 <a href="https://www.veridrop.cn/check" target="_blank" rel="noopener" style="color:var(--green)">真假检测</a>，确认返回的模型名、tokenizer 特征、缓存行为都对得上官方。</div></div><div class="card"><div class="card-name">价格低不等于靠谱</div><div style="color:var(--text2);font-size:13.5px;line-height:1.8">正经渠道（订阅切片、IDE 免费额度、企业通道）能做到明显低于官方价。真正的风险信号是「价格低 + 说不清通道来源」。</div></div></div></div></div>
+<div class="foot"><div class="wrap">
+<div class="foot-row">
+<a href="https://www.veridrop.cn" target="_blank" rel="noopener">维渡 AI 官方站</a>
+<a href="https://www.veridrop.cn/check" target="_blank" rel="noopener">中转站真假检测</a>
+<a href="https://www.veridrop.cn/list" target="_blank" rel="noopener">完整中转站榜单</a>
+<a href="https://www.veridrop.cn/about" target="_blank" rel="noopener">评测方法</a>
+</div>
+<div>本站为第三方导航，所有站点信息来自公开数据，链接均跳转至维渡 AI 对应详情页。<br>
+价格与可用率随时变化，请以站点实际显示为准。付费前请自行验证，风险自负。</div>
+
+</div></div>
+<aside id="pages-veridrop-links" style="position:relative;z-index:1;margin:24px auto;padding:18px 22px;max-width:1180px;border:1px solid #7c93854d;border-radius:12px;font:14px/1.8 system-ui,sans-serif"><strong>维渡 AI · API 中转站导航与检测</strong><p>查看当前站点资料、模型与价格信息：<a href="https://www.veridrop.cn/" target="_blank" rel="noopener" style="color:#16a085;text-decoration:underline">维渡 AI（www.veridrop.cn）</a> · <a href="https://fusuzhenxin.github.io/" style="color:#16a085;text-decoration:underline">站点总导航</a> · <a href="https://fusuzhenxin.github.io/relay-ai-directory/sitemap.html" style="color:#16a085;text-decoration:underline">站点地图</a></p><small>本页为静态资料与界面展示；历史数据不代表当前服务状态。</small></aside>
+</body>
+</html>

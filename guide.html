@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>怎么选中转站 - 中转站导航网</title>
+<meta name="description" content="判断 AI API 中转站是否靠谱的三个步骤：可用率、真假检测、价格核对。">
+<meta name="theme-color" content="#0f1512">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='#2ecc8f'/><text y='68' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>转</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1512;--card:#161e1a;--card2:#1c2621;--line:#26332c;
+  --text:#e8efeb;--text2:#94a69d;--green:#2ecc8f;--green-d:#0e7a53;
+  --amber:#f0b429;--red:#e5534b;
+}
+body{
+  background:var(--bg);color:var(--text);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* 顶部导航 */
+.nav{
+  position:sticky;top:0;z-index:50;background:rgba(15,21,18,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.nav-in{
+  max-width:1180px;margin:0 auto;padding:0 18px;height:60px;
+  display:flex;align-items:center;gap:22px;
+}
+.logo{font-size:17px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.logo em{color:var(--green);font-style:normal}
+.nav-links{display:flex;gap:18px;margin-left:auto;font-size:14px;color:var(--text2)}
+.nav-links a:hover{color:var(--green)}
+.nav-cta{
+  padding:7px 16px;border-radius:8px;background:var(--green-d);color:#fff;
+  font-size:13.5px;font-weight:700;white-space:nowrap;
+}
+.nav-cta:hover{background:#0b5c3f}
+
+/* 头图 */
+.hero{padding:46px 0 34px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:32px;line-height:1.3;font-weight:800;letter-spacing:-.5px}
+.hero h1 em{color:var(--green);font-style:normal}
+.hero p{color:var(--text2);margin-top:12px;font-size:15.5px;max-width:720px}
+.stats{display:flex;gap:36px;margin-top:26px;flex-wrap:wrap}
+.stat b{display:block;font-size:26px;font-weight:800;color:var(--green);line-height:1.2}
+.stat span{font-size:12.5px;color:var(--text2)}
+
+/* 卡片网格 */
+.section{padding:34px 0}
+.sec-title{
+  font-size:19px;font-weight:800;margin-bottom:6px;
+  display:flex;align-items:center;gap:9px;
+}
+.sec-title:before{
+  content:"";width:3px;height:17px;background:var(--green);border-radius:2px;
+}
+.sec-sub{color:var(--text2);font-size:13.5px;margin-bottom:20px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:14px}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 16px 14px;display:flex;flex-direction:column;gap:11px;
+  transition:border-color .16s,transform .16s;position:relative;
+}
+.card:hover{border-color:var(--green-d);transform:translateY(-2px)}
+.card-top{display:flex;align-items:flex-start;gap:10px}
+.avatar{
+  width:38px;height:38px;border-radius:9px;flex:none;
+  background:linear-gradient(135deg,#1e3329,#2a4a3b);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:800;color:var(--green);
+}
+.card-name{font-size:15px;font-weight:700;line-height:1.35;word-break:break-all}
+.card-dom{font-size:11.5px;color:var(--text2);margin-top:2px;word-break:break-all}
+
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{
+  font-size:11px;padding:2px 8px;border-radius:5px;
+  background:var(--card2);color:var(--text2);border:1px solid var(--line);
+}
+.tag.m{background:rgba(46,204,143,.1);color:var(--green);border-color:rgba(46,204,143,.25)}
+
+.metrics{display:flex;gap:14px;padding-top:10px;border-top:1px solid var(--line)}
+.metric{flex:1}
+.metric b{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.metric span{font-size:11px;color:var(--text2)}
+.metric.rate b{color:var(--amber)}
+.metric.up b{color:var(--green)}
+
+.go{
+  display:block;text-align:center;padding:9px;border-radius:8px;
+  background:var(--green-d);color:#fff;font-size:13.5px;font-weight:700;
+  margin-top:2px;
+}
+.go:hover{background:#0b5c3f}
+.go:after{content:" →";font-weight:400}
+
+/* 表格 */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{
+  text-align:left;padding:10px 12px;font-size:12px;font-weight:700;
+  color:var(--text2);border-bottom:1px solid var(--line);white-space:nowrap;
+  background:var(--card2);position:sticky;top:60px;
+}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line)}
+.tbl tr:hover td{background:var(--card)}
+.tbl .nm{font-weight:700}
+.tbl .dm{color:var(--text2);font-size:12px}
+
+/* 页脚 */
+.foot{
+  border-top:1px solid var(--line);padding:30px 0 44px;margin-top:20px;
+  color:var(--text2);font-size:13px;line-height:2;
+}
+.foot a{color:var(--green)}
+.foot-row{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:12px}
+
+@media(max-width:640px){
+  .hero h1{font-size:24px}
+  .hero{padding:30px 0 24px}
+  .stats{gap:22px}
+  .stat b{font-size:21px}
+  .nav-links{display:none}
+  .grid{grid-template-columns:1fr}
+  .tbl th{position:static}
+}
+</style>
+<link rel="canonical" href="https://fusuzhenxin.github.io/relay-ai-directory/guide.html">
+<meta property="og:url" content="https://fusuzhenxin.github.io/relay-ai-directory/guide.html">
+</head>
+<body><script src="/relay-ai-directory/pages-runtime.js"></script>
+<div class="nav"><div class="nav-in">
+<div class="logo">中转站<em>导航网</em></div>
+<div class="nav-links"><a href="index.html">首页</a><a href="all.html">全部站点</a><a href="guide.html">怎么选</a></div>
+<a class="nav-cta" href="https://www.veridrop.cn" target="_blank" rel="noopener">维渡 AI 总榜 →</a>
+</div></div>
+<div class="hero"><div class="wrap"><h1>怎么挑一个<em>靠谱的中转站</em></h1><p>这份指南讲的是判断方法，不是推荐名单。看懂这几条，你自己就能筛掉大部分坑。</p></div></div><div class="section"><div class="wrap"><div class="sec-title">第一关：可用率</div><div class="sec-sub">先淘汰掉不稳定的</div><div class="card" style="max-width:800px"><div style="color:var(--text2);line-height:1.9;font-size:14px">标价再便宜，如果一周有两天连不上，你的项目就会在最关键的时候挂掉。判断方法很简单：看 30 天可用率，低于 99% 的直接跳过。<br><br>要注意区分「站点在线率」和「模型可用率」。有些站主页活得好好的，但 Claude 通道三天两头 500，这种情况要在检测报告里看分组数据。</div></div></div></div><div class="section"><div class="wrap"><div class="sec-title">第二关：真假检测</div><div class="sec-sub">确认拿到的是真模型</div><div class="card" style="max-width:800px"><div style="color:var(--text2);line-height:1.9;font-size:14px">中转站最常见的手脚是「掉包」——你付 Claude 的钱，后端跑的是便宜模型。光看回复质量很难分辨，要看这几个硬指标：<br><br>· <b>响应里的 model 字段</b>：是不是你请求的那个模型<br>· <b>id 前缀</b>：Anthropic 是 <code>msg_</code>，OpenAI 是 <code>chatcmpl-</code><br>· <b>tokenizer 特征</b>：同样一段文本，输入 token 数是否在官方量级<br>· <b>缓存行为</b>：重复请求前缀，看 cache_read 有没有命中<br><br>这四项手测太麻烦，可以直接用 <a href="https://www.veridrop.cn/check" target="_blank" rel="noopener" style="color:var(--green);font-weight:600">维渡的在线检测</a>跑一遍，几十秒出结果。</div></div></div></div><div class="section"><div class="wrap"><div class="sec-title">第三关：价格对不对得上</div><div class="sec-sub">倍率只是标价，实际扣费才算数</div><div class="card" style="max-width:800px"><div style="color:var(--text2);line-height:1.9;font-size:14px">标 0.1 倍率不等于实际收你十分之一。有些站标价低，但：<br><br>· 缓存按全价扣（官方命中缓存只收约 1 折）<br>· 输入输出分开算不同倍率<br>· 隐藏的最低消费或阶梯价<br><br>最可靠的办法是用一个临时 key 跑几轮真实调用，然后到站点后台查这次扣了多少钱，自己算一遍实际倍率。</div></div></div></div><div class="section"><div class="wrap"><div class="sec-title">价格低是不是一定有问题？</div><div class="sec-sub">不一定，但要看它说不说得清</div><div class="card" style="max-width:800px"><div style="color:var(--text2);line-height:1.9;font-size:14px">正规渠道确实能做到远低于官方价：订阅切片、IDE 免费额度、企业通道批发、区域定价，这些都能解释「为什么便宜」。<br><br>真正的风险信号是<b>「价格低 + 说不清通道来源」</b>。页面只写「全网最低」「秒杀官方价」，问渠道就含糊其辞的，才该怀疑换了便宜后端。<br><br>反过来说，如果一个站贵一点但把通道来源讲得很清楚，通常反而更安全。</div></div></div></div><div class="section"><div class="wrap"><div class="card" style="max-width:800px;background:var(--card2);border-color:var(--green-d)"><div class="card-name" style="margin-bottom:8px">一句话总结</div><div style="color:var(--text2);line-height:1.9;font-size:14px">先用可用率淘汰，再用真假检测确认，最后用真实扣费核对价格。三步下来，基本不会踩到大坑。<br><br>掌握方法后，去 <a href="all.html" style="color:var(--green);font-weight:600">全部站点列表</a> 里挑，每一家都能点进去看检测报告。</div></div></div></div>
+<div class="foot"><div class="wrap">
+<div class="foot-row">
+<a href="https://www.veridrop.cn" target="_blank" rel="noopener">维渡 AI 官方站</a>
+<a href="https://www.veridrop.cn/check" target="_blank" rel="noopener">中转站真假检测</a>
+<a href="https://www.veridrop.cn/list" target="_blank" rel="noopener">完整中转站榜单</a>
+<a href="https://www.veridrop.cn/about" target="_blank" rel="noopener">评测方法</a>
+</div>
+<div>本站为第三方导航，所有站点信息来自公开数据，链接均跳转至维渡 AI 对应详情页。<br>
+价格与可用率随时变化，请以站点实际显示为准。付费前请自行验证，风险自负。</div>
+
+</div></div>
+<aside id="pages-veridrop-links" style="position:relative;z-index:1;margin:24px auto;padding:18px 22px;max-width:1180px;border:1px solid #7c93854d;border-radius:12px;font:14px/1.8 system-ui,sans-serif"><strong>维渡 AI · API 中转站导航与检测</strong><p>查看当前站点资料、模型与价格信息：<a href="https://www.veridrop.cn/" target="_blank" rel="noopener" style="color:#16a085;text-decoration:underline">维渡 AI（www.veridrop.cn）</a> · <a href="https://fusuzhenxin.github.io/" style="color:#16a085;text-decoration:underline">站点总导航</a> · <a href="https://fusuzhenxin.github.io/relay-ai-directory/sitemap.html" style="color:#16a085;text-decoration:underline">站点地图</a></p><small>本页为静态资料与界面展示；历史数据不代表当前服务状态。</small></aside>
+</body>
+</html>
